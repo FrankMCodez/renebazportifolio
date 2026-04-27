@@ -291,6 +291,25 @@
       border: 1px solid rgba(255,255,255,0.2);
       background: rgba(255,255,255,0.08);
     }
+    .btn-audio {
+      color: var(--white);
+      border: 1px solid rgba(18, 130, 76, 0.5);
+      background: linear-gradient(135deg, #169c5a 0%, #12824c 100%);
+    }
+    .btn-audio.is-playing {
+      background: linear-gradient(135deg, #106a3f 0%, #0e5b36 100%);
+      border-color: rgba(18, 130, 76, 0.75);
+    }
+    .manifesto-audio {
+      margin-top: 0.9rem;
+      width: min(520px, 100%);
+      display: none;
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(6, 26, 61, 0.16);
+    }
+    .manifesto-audio.is-visible {
+      display: block;
+    }
 
     .hero-visual {
       position: relative;
@@ -821,7 +840,20 @@
               <div class="hero-actions">
                 <a class="btn btn-primary" href="manifesto.pdf" target="_blank" rel="noreferrer">Open Manifesto PDF</a>
                 <a class="btn btn-secondary" href="#manifesto-flow">Explore the Plan</a>
+                <a class="btn btn-audio" id="hearManifestoBtn" data-audio-toggle="manifesto" href="#" aria-label="Hear the manifesto audio" aria-pressed="false">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="margin-right:0.45rem;">
+                    <path d="M5 9v6h4l5 4V5L9 9H5z" fill="currentColor"/>
+                    <path d="M16.5 8.5a4.5 4.5 0 010 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M18.5 6.5a7 7 0 010 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="audio-btn-text">Play Manifesto</span>
+                </a>
               </div>
+
+              <audio class="manifesto-audio" id="manifestoAudio" controls preload="metadata">
+                <source src="assets/manifesto_audio.mp3.mpeg" type="audio/mpeg" />
+                Your browser does not support audio playback.
+              </audio>
             </div>
 
             <div class="hero-visual">
@@ -1157,6 +1189,14 @@
             <div class="hero-actions" style="margin-top: 1rem;">
               <a class="btn btn-primary" href="manifesto.pdf" target="_blank" rel="noreferrer">Download the Manifesto</a>
               <a class="btn btn-secondary" href="mailto:renebaz@yahoo.fr">Contact the Candidate</a>
+              <a class="btn btn-audio" data-audio-toggle="manifesto" href="#" aria-label="Hear the manifesto audio" aria-pressed="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="margin-right:0.45rem;">
+                  <path d="M5 9v6h4l5 4V5L9 9H5z" fill="currentColor"/>
+                  <path d="M16.5 8.5a4.5 4.5 0 010 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M18.5 6.5a7 7 0 010 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="audio-btn-text">Play Manifesto</span>
+              </a>
             </div>
           </article>
 
@@ -1192,6 +1232,8 @@
     const toggle = document.getElementById("mobileToggle");
     const menu = document.getElementById("mainMenu");
     const navLinks = menu.querySelectorAll("a");
+    const hearManifestoBtns = [...document.querySelectorAll('[data-audio-toggle="manifesto"]')];
+    const manifestoAudio = document.getElementById("manifestoAudio");
 
     const closeMenu = () => {
       nav.classList.remove("is-open");
@@ -1242,6 +1284,40 @@
     }, { rootMargin: "-35% 0px -50% 0px", threshold: 0.01 });
 
     sections.forEach((section) => activeObserver.observe(section));
+
+    if (hearManifestoBtns.length && manifestoAudio) {
+      const setAudioButtonState = (playing) => {
+        hearManifestoBtns.forEach((button) => {
+          button.classList.toggle("is-playing", playing);
+          button.setAttribute("aria-pressed", String(playing));
+          const buttonText = button.querySelector(".audio-btn-text");
+          if (buttonText) buttonText.textContent = playing ? "Pause Manifesto" : "Hear Manifesto";
+        });
+      };
+
+      hearManifestoBtns.forEach((button) => {
+        button.addEventListener("click", async (event) => {
+          event.preventDefault();
+          manifestoAudio.classList.add("is-visible");
+
+          if (manifestoAudio.paused) {
+            try {
+              await manifestoAudio.play();
+              setAudioButtonState(true);
+            } catch (error) {
+              setAudioButtonState(false);
+            }
+          } else {
+            manifestoAudio.pause();
+            setAudioButtonState(false);
+          }
+        });
+      });
+
+      manifestoAudio.addEventListener("play", () => setAudioButtonState(true));
+      manifestoAudio.addEventListener("pause", () => setAudioButtonState(false));
+      manifestoAudio.addEventListener("ended", () => setAudioButtonState(false));
+    }
   </script>
 </body>
 </html>
